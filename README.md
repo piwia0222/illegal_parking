@@ -72,7 +72,7 @@
 - **실험 목적:**  
     - 데이터가 상대적으로 부족한 해운대구 환경에서 전이 학습이 아무것도 없는 환경에서 학습 하는 것보다 얼마나 효율적인지 증명.  
     - 초기 학습 곡선(Learning Curve) 비교를 통해 빠른 수렴(Convergence) 확인.  
-- 평가 지표: MSE, MAE, R² Score (테스트 셋 기준) <br /><br />  
+- **평가 지표:** MSE, MAE, R² Score (테스트 셋 기준) <br /><br />  
 
 **[3단계] 성능 평가 지표 (Evaluation Metrics)**  
 모델의 예측 성능은 회귀 분석의 대표적인 지표 3가지를 사용하여 정량적으로 평가함.  
@@ -81,4 +81,44 @@
 - R² Score (Coefficient of Determination): 모델이 데이터의 분산을 얼마나 잘 설명하는지 나타내는 지표. 시공간 패턴의 설명력을 검증하는 핵심 지표. <br /><br />
    
 연구 방법 요약  
-<img width="1024" height="559" alt="Image" src="https://github.com/user-attachments/assets/8e54f57c-9d7e-4076-ba4f-8a0f6488b67c" />  
+<img width="1024" height="559" alt="Image" src="https://github.com/user-attachments/assets/8e54f57c-9d7e-4076-ba4f-8a0f6488b67c" />  <br /><br /> 
+
+제안모델 (convlstm+BN (Batch Norm, 배치정규화) + POI (관심구역))
+<img width="1024" height="559" alt="Image" src="https://github.com/user-attachments/assets/ef82d4d3-8de5-464c-bda6-2a98e96b822a" /> <br /><br /> 
+# 
+
+### 4. 실험결과(현재 1단계 서울시 불법주정차 예측 실험)  
+**4-1. 증강데이터 검증(t-test)**
+- 귀무가설 (H0): "원본 데이터와 증강 데이터의 평균은 같다.(우리가 원하는 상황)
+- 대립가설 (H1): "원본 데이터와 증강 데이터의 평균은 다르다. (우리가 원하지 않는 상황)
+
+```명령줄  
+Data Augmentation Verification] (p-value Test)
+  - Original Mean: 0.104293
+  - Augmented Mean: 0.104293
+  - T-test p-value: 0.996644 > 0.05
+```  
+
+⇒ 결론 : 데이터 증강본은 원본과 차이가 없다는 것을 증명함 <br /><br /> 
+
+**4-2. baseline model: LSTM**
+학습 그래프  
+<img width="863" height="547" alt="Image" src="https://github.com/user-attachments/assets/503d3302-28de-46d0-8ca4-12cf956816c8" />  
+<img width="1183" height="1190" alt="Image" src="https://github.com/user-attachments/assets/a6504b4b-7f2a-4641-9741-8bab55313214" />  <br /><br /> 
+
+- [LSTM 결과] R2=0.8861, MSE=0.008926, MAE=0.030424  
+- 행(row) : 테스트 데이터 중 무작위로 뽑은 3가지 시간대(샘플)를 의미하며, 각 열(Column)은 다음을 나타냄  
+- **왼쪽 (Actual): 정답지 (실제 데이터)**  
+    - 실제 해당 시간에 불법 주정차가 어디서 얼마나 발생했는지를 나타냄  
+    - 밝은 노란색/흰색일수록 불법 주정차가 많이 발생한 '핫스팟(Hotspot)' 지역  
+    - 검은색/붉은색은 발생 빈도가 낮은 지역  
+- **가운데 (Predicted - LSTM): 답안지 (모델의 예측)**  
+    - 학습된 ConvLSTM 모델이 "이 시간대에는 여기에 불법 주정차가 생길 거야"라고 예측한 결과  
+    - 왼쪽의 'Actual'과 모양이 비슷할수록 모델이 예측을 잘한 것  
+- **오른쪽 (Diff): 오답 노트 (차이)**  
+    - `|실제값 - 예측값|`의 차이를 보여줌  
+    - 파란색: 차이가 거의 없음 (예측 성공)  
+    - 붉은색: 차이가 큼 (예측 실패)  
+    - 이 부분이 전체적으로 파란색에 가까울수록 성능이 좋은 것 <br /><br />
+ 
+  **4-3.   
