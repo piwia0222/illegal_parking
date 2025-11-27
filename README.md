@@ -137,3 +137,4 @@ Data Augmentation Verification] (p-value Test)
     - 이 부분이 전체적으로 파란색에 가까울수록 성능이 좋은 것 <br /><br />
 
 **4-5. 성능 비교**  
+<img width="923" height="391" alt="Image" src="https://github.com/user-attachments/assets/b0427587-537d-498b-b8a8-d986faf3e364" />  
