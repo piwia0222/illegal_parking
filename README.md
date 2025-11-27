@@ -21,7 +21,7 @@
     - 서울시 모델과 동일한 그리드 차원((50,50))을 유지하되, 해운대구의 좁은 면적 특성상 Grid 1칸당 해상도(Resolution)가 서울 대비 향상(Zoom-in 효과)되어 더욱 정밀한 예측 수행.  
 - **데이터증강(가우시안 노이즈 주입 방법):**  
     - 원본 데이터에 정규분포를 따르는 무작위 노이즈를 더하여 데이터를 변형시킴.  
-    - 이는 모델이 작은 변화에 민감하게 반응하지 않고, 더 강건하게 학습되도록 돕는다.
+    - 이는 모델이 작은 변화에 민감하게 반응하지 않고, 더 강건하게 학습되도록 돕는다.  
 ⇒ 출처: Wen, Qingsong, et al. "Time series data augmentation for deep learning: A survey." arXiv preprint arXiv:2002.12478 (2020).  https://arxiv.org/abs/2002.12478 <br /><br /> 
   
 **2-2. 데이터 전처리 (Preprocessing Pipeline)**  
@@ -78,5 +78,7 @@
 모델의 예측 성능은 회귀 분석의 대표적인 지표 3가지를 사용하여 정량적으로 평가함.  
 - MSE (Mean Squared Error): 예측값과 실제값 차이의 제곱 평균. 큰 오차(이상치)에 민감하게 반응하여 모델의 안정성을 평가.  
 - MAE (Mean Absolute Error): 예측값과 실제값 차이의 절대값 평균. 실제 불법주정차 발생 건수와 얼마나 차이가 나는지 직관적으로 파악.  
-- R² Score (Coefficient of Determination): 모델이 데이터의 분산을 얼마나 잘 설명하는지 나타내는 지표. 시공간 패턴의 설명력을 검증하는 핵심 지표. <br /><br />  
-
+- R² Score (Coefficient of Determination): 모델이 데이터의 분산을 얼마나 잘 설명하는지 나타내는 지표. 시공간 패턴의 설명력을 검증하는 핵심 지표. <br /><br />
+   
+연구 방법 요약  
+<img width="1024" height="559" alt="Image" src="https://github.com/user-attachments/assets/8e54f57c-9d7e-4076-ba4f-8a0f6488b67c" />  
