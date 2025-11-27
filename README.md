@@ -62,8 +62,9 @@
     - Batch Normalization 적용 유무에 따른 수렴 속도 및 예측 정확도 비교.  
 - **예상 결과 및 결론:**  
     - LSTM은 전체적인 단속 건수 추이는 따라가지만, 국소적인 핫스팟 예측에 실패.  
-    - ConvLSTM + BatchNorm 모델이 가장 낮은 오차율(MSE)과 높은 설명력(R²)을 기록하여, 이를 전이 학습을 위한 'Pre-trained Teacher Model'로 선정. <br /> 
-
+    - ConvLSTM + BatchNorm 모델이 가장 낮은 오차율(MSE)과 높은 설명력(R²)을 기록하여, 이를 전이 학습을 위한 'Pre-trained Teacher Model'로 선정. <br />
+    
+  
 **[2단계] 부산 해운대구 전이 학습 효과 검증 (Methodology Validation)**  
 두 번째 단계에서는 1단계에서 선정된 최적 모델(ConvLSTM+BN)을 부산 해운대구에 적용하되, 전이 학습(Transfer Learning) 기법의 실효성*을 검증하는 실험을 수행예정.  
 - **비교 대상 (Scenarios):**  
