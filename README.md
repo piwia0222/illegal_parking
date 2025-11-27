@@ -5,21 +5,21 @@
 - H. Zheng, F. Lin, X. Feng and Y. Chen. A Hybrid Deep Learning Model with Attention based Conv-LSTM Networks for Short-Term Traffic Flow Prediction. IEEE Transactions on Intelligent Transportation Systems, Preprint, 2020.
   
 ⇒ https://github.com/suprobe/AT-Conv-LSTM : 시간축 +공간축 동시 검토 후 교통량 예측시계열 + 공간 패턴을 ConvLSTM로 처리  
-⇒ https://github.com/dzhv/Spatio-Temporal-mobile-traffic-forecasting : ConvLstm기반 시간 x 공간 격자 구조  <br /><br /> 
+⇒ https://github.com/dzhv/Spatio-Temporal-mobile-traffic-forecasting : ConvLstm기반 시간 x 공간 격자 구조  
 
-#  <br /><br /> 
+#   
 
 ### 2. 방법론  
 **2-1. 데이터셋 구축 및 융합 (Multi-Source Data Fusion)**  
 본 연구는 단일 데이터(단속 건수)만 사용했던 기존 서울시 모델의 한계를 극복하고, 해운대구의 지역적 특성을 정밀하게 반영하기 위해 이종(Heterogeneous) 데이터를 3채널 텐서로 결합  
-- 입력 데이터 구성 (3 Channels Input):  
+- **입력 데이터 구성 (3 Channels Input):**  
     - Channel 1 (Dynamic): 주정차 단속 현황 (시계열 데이터). 폴더 내 분산된 4개의 단속 로그 파일을 병합하여 시간대별 패턴을 추출.  
     - Channel 2 (Static): 고정형 CCTV 설치 위치. 단속 사각지대 및 집중 단속 구역의 공간적 특징(Spatial Feature) 반영.  
     - Channel 3 (Static): POI(관심 지점) 밀도. 상업 지구, 주거 지구 등 불법주정차 유발 요인을 공간적으로 반영.  
-- 공간 그리드 매핑 (Spatial Grid Mapping):  
+- **공간 그리드 매핑 (Spatial Grid Mapping):**  
     - 해운대구의 위/경도 좌표계를  50×50 격자(Grid)로 분할.  
     - 서울시 모델과 동일한 그리드 차원((50,50))을 유지하되, 해운대구의 좁은 면적 특성상 Grid 1칸당 해상도(Resolution)가 서울 대비 향상(Zoom-in 효과)되어 더욱 정밀한 예측 수행.  
-- 데이터증강(가우시안 노이즈 주입 방법)  
+- **데이터증강(가우시안 노이즈 주입 방법):**  
     - 원본 데이터에 정규분포를 따르는 무작위 노이즈를 더하여 데이터를 변형시킴.  
     - 이는 모델이 작은 변화에 민감하게 반응하지 않고, 더 강건하게 학습되도록 돕는다.
 ⇒ 출처: Wen, Qingsong, et al. "Time series data augmentation for deep learning: A survey." arXiv preprint arXiv:2002.12478 (2020).  https://arxiv.org/abs/2002.12478 <br /><br /> 
@@ -33,11 +33,11 @@
   
 **2-3. 모델 아키텍처 (Model Architecture)**  
 시계열 데이터의 시간적 특성과 지도 데이터의 공간적 특성을 동시에 학습하기 위해 ConvLSTM(Convolutional LSTM) 기반의 딥러닝 모델을 설계  
-- 핵심 구조: 3-Layer ConvLSTM  
+- **핵심 구조: 3-Layer ConvLSTM**  
     - Input: (Batch, Time=14, Channel=3, Height, Width)  
     - Hidden Dimension: 128 (충분한 특징 추출을 위한 고차원 매핑)  
     - Kernel Size: 3×3 (인접 그리드 간의 공간적 상관관계 학습)  
-- 성능 최적화 기법:  
+- **성능 최적화 기법:**  
     - Batch Normalization: 각 ConvLSTM Cell 출력단에 배치 정규화를 적용하여 `Internal Covariate Shift` 문제를 해결하고 학습 속도 및 수렴 안정성 향상.  
 ⇒ AMP (Automatic Mixed Precision) 사용이유 : RTX 4090 GPU 환경에서 FP16과 FP32를 혼합 사용하여 메모리 사용량을 줄이고 학습 속도를 가속화. <br /><br />
 
@@ -48,7 +48,7 @@
 # 
 
 ### 3. 비교 실험 및 성능 검증 (Comparative Evaluation)  
-본 연구에서 제안하는 '다채널 전이학습 기반 ConvLSTM' 모델의 유효성을 검증하기 위해, 기존의 시계열 예측 모델들과 비교 실험을 수행함
+본 연구에서 제안하는 '다채널 전이학습 기반 ConvLSTM' 모델의 유효성을 검증하기 위해, 기존의 시계열 예측 모델들과 비교 실험을 수행함 <br /><br /> 
   
 **[1단계] 서울시 데이터 기반 최적 모델 구조 탐색 (Model Selection)**  
 첫 번째 단계에서는 데이터가 풍부한 서울시 데이터를 활용하여, 시공간 예측에 가장 적합한 **딥러닝 아키텍처**를 선정하는 비교 실험을 수행함.  
@@ -63,7 +63,6 @@
     - LSTM은 전체적인 단속 건수 추이는 따라가지만, 국소적인 핫스팟 예측에 실패.  
     - ConvLSTM + BatchNorm 모델이 가장 낮은 오차율(MSE)과 높은 설명력(R²)을 기록하여, 이를 전이 학습을 위한 'Pre-trained Teacher Model'로 선정. <br /><br />
     
-  
 **[2단계] 부산 해운대구 전이 학습 효과 검증 (Methodology Validation)**  
 두 번째 단계에서는 1단계에서 선정된 최적 모델(ConvLSTM+BN)을 부산 해운대구에 적용하되, 전이 학습(Transfer Learning) 기법의 실효성*을 검증하는 실험을 수행예정.  
 - **비교 대상 (Scenarios):**  
@@ -79,5 +78,5 @@
 모델의 예측 성능은 회귀 분석의 대표적인 지표 3가지를 사용하여 정량적으로 평가함.  
 - MSE (Mean Squared Error): 예측값과 실제값 차이의 제곱 평균. 큰 오차(이상치)에 민감하게 반응하여 모델의 안정성을 평가.  
 - MAE (Mean Absolute Error): 예측값과 실제값 차이의 절대값 평균. 실제 불법주정차 발생 건수와 얼마나 차이가 나는지 직관적으로 파악.  
-- R² Score (Coefficient of Determination): 모델이 데이터의 분산을 얼마나 잘 설명하는지 나타내는 지표. 시공간 패턴의 **설명력**을 검증하는 핵심 지표. <br /><br />  
+- R² Score (Coefficient of Determination): 모델이 데이터의 분산을 얼마나 잘 설명하는지 나타내는 지표. 시공간 패턴의 설명력을 검증하는 핵심 지표. <br /><br />  
 
