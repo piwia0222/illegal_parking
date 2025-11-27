@@ -113,9 +113,15 @@ Data Augmentation Verification] (p-value Test)
 <img width="855" height="547" alt="Image" src="https://github.com/user-attachments/assets/71772cd8-9b4b-4b7d-9da6-353e6677b086" />  
 - 시각화  
 <img width="1183" height="1190" alt="Image" src="https://github.com/user-attachments/assets/35a1f779-a71c-4963-a9af-18dfd1b74bee" />  
-- [convlstm+Batch Norm 결과]: R2=0.8909, MSE=0.008551, MAE=0.034485  <br /><br />
+- [convlstm+Batch Norm 결과]: R2=0.8909, MSE=0.008551, MAE=0.034485 <br /><br />
 
 **4-4. convLSTM**  
+- 학습 그래프  
+<img width="835" height="528" alt="Image" src="https://github.com/user-attachments/assets/c57ebaf3-8b22-4953-96e7-032fa1288ab3" />  
+- 시각화  
+<img width="1183" height="1190" alt="Image" src="https://github.com/user-attachments/assets/5af2e97a-50c1-4933-8001-b32b0cf4c85e" />
+- [ConvLSTM 결과]  R2=0.8953, MSE=0.008202, MAE=0.032564 <br /><br />
+  
 - 행(row) : 테스트 데이터 중 무작위로 뽑은 3가지 시간대(샘플)를 의미하며, 각 열(Column)은 다음을 나타냄  
 - **왼쪽 (Actual): 정답지 (실제 데이터)**  
     - 실제 해당 시간에 불법 주정차가 어디서 얼마나 발생했는지를 나타냄  
@@ -129,3 +135,5 @@ Data Augmentation Verification] (p-value Test)
     - 파란색: 차이가 거의 없음 (예측 성공)  
     - 붉은색: 차이가 큼 (예측 실패)  
     - 이 부분이 전체적으로 파란색에 가까울수록 성능이 좋은 것 <br /><br />
+
+**4-5. 성능 비교**  
