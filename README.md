@@ -8,7 +8,7 @@
 ⇒ https://github.com/dzhv/Spatio-Temporal-mobile-traffic-forecasting : ConvLstm기반 시간 x 공간 격자 구조  
 #  
 
-*2. 방법론*  
+*2. 방법론* <br /> 
 2-1. 데이터셋 구축 및 융합 (Multi-Source Data Fusion)  
 본 연구는 단일 데이터(단속 건수)만 사용했던 기존 서울시 모델의 한계를 극복하고, 해운대구의 지역적 특성을 정밀하게 반영하기 위해 이종(Heterogeneous) 데이터를 3채널 텐서로 결합  
 - 입력 데이터 구성 (3 Channels Input):  
@@ -21,3 +21,7 @@
 - 데이터증강(가우시안 노이즈 주입 방법)  
     - 원본 데이터에 정규분포를 따르는 무작위 노이즈를 더하여 데이터를 변형시킴.  
     - 이는 모델이 작은 변화에 민감하게 반응하지 않고, 더 강건하게 학습되도록 돕는다.  
+출처: Wen, Qingsong, et al. "Time series data augmentation for deep learning: A survey." arXiv preprint arXiv:2002.12478 (2020).
+https://arxiv.org/abs/2002.12478
+#  
+
