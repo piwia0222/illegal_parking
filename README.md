@@ -102,11 +102,20 @@ Data Augmentation Verification] (p-value Test)
 ⇒ 결론 : 데이터 증강본은 원본과 차이가 없다는 것을 증명함 <br /><br /> 
 
 **4-2. baseline model: LSTM**
-학습 그래프  
+- 학습 그래프  
 <img width="863" height="547" alt="Image" src="https://github.com/user-attachments/assets/503d3302-28de-46d0-8ca4-12cf956816c8" />  
-<img width="1183" height="1190" alt="Image" src="https://github.com/user-attachments/assets/a6504b4b-7f2a-4641-9741-8bab55313214" />  <br /><br /> 
+- 시각화  
+<img width="1183" height="1190" alt="Image" src="https://github.com/user-attachments/assets/a6504b4b-7f2a-4641-9741-8bab55313214" />  
+- [LSTM 결과] R2=0.8861, MSE=0.008926, MAE=0.030424  <br /><br />
+ 
+**4-3.convlstm + batch Normalization**  
+- 학습 그래프  
+<img width="855" height="547" alt="Image" src="https://github.com/user-attachments/assets/71772cd8-9b4b-4b7d-9da6-353e6677b086" />  
+- 시각화  
+<img width="1183" height="1190" alt="Image" src="https://github.com/user-attachments/assets/35a1f779-a71c-4963-a9af-18dfd1b74bee" />  
+- [convlstm+Batch Norm 결과]: R2=0.8909, MSE=0.008551, MAE=0.034485  <br /><br />
 
-- [LSTM 결과] R2=0.8861, MSE=0.008926, MAE=0.030424  
+**4-4. convLSTM**  
 - 행(row) : 테스트 데이터 중 무작위로 뽑은 3가지 시간대(샘플)를 의미하며, 각 열(Column)은 다음을 나타냄  
 - **왼쪽 (Actual): 정답지 (실제 데이터)**  
     - 실제 해당 시간에 불법 주정차가 어디서 얼마나 발생했는지를 나타냄  
@@ -120,5 +129,3 @@ Data Augmentation Verification] (p-value Test)
     - 파란색: 차이가 거의 없음 (예측 성공)  
     - 붉은색: 차이가 큼 (예측 실패)  
     - 이 부분이 전체적으로 파란색에 가까울수록 성능이 좋은 것 <br /><br />
- 
-  **4-3.   
