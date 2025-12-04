@@ -1,0 +1,109 @@
+###1.
+!pip install geopandas shapely folium sklearn
+
+
+###2.
+import geopandas as gpd
+polygon_path = "/content/haeundae_emd.shp"
+gdf_polygon = gpd.read_file(polygon_path)
+
+# 해운대 shp는 EPSG:5179 (국가 TM 좌표계)
+gdf_polygon = gdf_polygon.set_crs(epsg=5179)
+gdf_polygon = gdf_polygon.to_crs(epsg=4326)
+
+# 지도 중심 좌표 계산
+center = gdf_polygon.geometry.centroid.iloc[0]
+center_lat, center_lon = center.y, center.x
+center_lat, center_lon
+
+
+###3.
+import pandas as pd
+from shapely.geometry import Point
+csv_path = "/content/해운대구.csv"
+df = pd.read_csv(csv_path)
+
+# x,y → Point geometry로 변환 (현재 좌표계 = EPSG:5179)
+gdf_points = gpd.GeoDataFrame(
+    df,
+    geometry=gpd.points_from_xy(df['x(EPSG:5179)'], df['y(EPSG:5179)']),
+    crs="EPSG:5179"
+)
+
+# 위경도 좌표로 변환
+gdf_points = gdf_points.to_crs(epsg=4326)
+
+# lat/lon 분리
+gdf_points["lat"] = gdf_points.geometry.y
+gdf_points["lon"] = gdf_points.geometry.x
+
+
+###4.
+from sklearn.cluster import DBSCAN
+import numpy as np
+
+coords = gdf_points[['lat', 'lon']].to_numpy()
+db = DBSCAN(eps=0.0005, min_samples=5).fit(coords)
+gdf_points["cluster"] = db.labels_
+
+
+###5.
+cluster_sizes = gdf_points["cluster"].value_counts()
+big_clusters = cluster_sizes[cluster_sizes >= 1].index
+big_clusters
+
+
+###6.
+cluster_centers = (
+    gdf_points[gdf_points["cluster"].isin(big_clusters)]
+    .groupby("cluster")[["lat", "lon"]]
+    .mean()
+    .reset_index()
+)
+
+cluster_centers
+
+
+###7.
+import folium
+
+m = folium.Map(
+    location=[center_lat, center_lon],
+    zoom_start=13,
+    tiles="cartodbpositron"
+)
+
+
+###8.
+folium.GeoJson(
+    gdf_polygon,
+    name="Haeundae Boundary",
+    style_function=lambda x: {
+        "fillOpacity": 0.1,
+        "color": "black",
+        "weight": 2,
+    },
+).add_to(m)
+
+
+###9.
+POINT_COLOR = "#3498db"   # 내부색
+BORDER_COLOR = "#000000"  # 테두리색
+POINT_RADIUS = 6          # 대표점이므로 조금 크게
+
+for _, row in cluster_centers.iterrows():
+    c = int(row["cluster"])
+    size = cluster_sizes[c]
+
+    folium.CircleMarker(
+        location=[row["lat"], row["lon"]],
+        radius=POINT_RADIUS,
+        color=BORDER_COLOR,
+        weight=2,
+        fill=True,
+        fill_color=POINT_COLOR,
+        fill_opacity=0.9,
+        popup=f"클러스터 {c} / POI {size}개 밀집",
+    ).add_to(m)
+
+m.save("map_clusters7.html")
