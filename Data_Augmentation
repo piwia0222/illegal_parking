@@ -1,0 +1,150 @@
+import pandas as pd
+
+file_names = [
+    "illegal_21_09_29_22_03_31.csv",
+    "illegal_22_04_01_22_10_31.csv",
+    "illegal_22_11_01_23_05_31.csv",
+    "illegal_23_06_01_23_10_31.csv",
+    "illegal_23_11_01_24_03_13.csv"
+]
+
+df_list = []
+
+for f in file_names:
+    print(">>> 읽는 중:", f)
+
+    # 1) 먼저 UTF-8 시도
+    try:
+        df = pd.read_csv(
+            f,
+            encoding="utf-8",
+            engine="python",
+            on_bad_lines="skip"
+        )
+        print("   → UTF-8 성공")
+    except Exception:
+        # 2) 실패하면 cp949로 다시 시도
+        try:
+            df = pd.read_csv(
+                f,
+                encoding="cp949",
+                engine="python",
+                on_bad_lines="skip"
+            )
+            print("   → cp949 성공")
+        except Exception as e:
+            print("   → 둘 다 실패:", e)
+            continue
+
+    # 날짜 + 시간 결합
+    df["datetime"] = pd.to_datetime(
+        df["단속일"].astype(str) + " " + df["단속시간"].astype(str),
+        errors="coerce"
+    )
+
+    df = df.sort_values("datetime").reset_index(drop=True)
+    df_list.append(df)
+
+df_all = pd.concat(df_list).sort_values("datetime").reset_index(drop=True)
+df_all.head()
+
+# datetime을 index로
+df_all = df_all.set_index("datetime")
+
+# 1일 단위 window list 만들기
+daily_groups = list(df_all.groupby(pd.Grouper(freq="1D")))
+
+windows = []
+for date, group in daily_groups:
+    if len(group) > 0:
+        windows.append(group.reset_index())
+
+import numpy as np
+
+def random_time_shift(window, max_shift_hours=3):
+    shift = np.random.randint(-max_shift_hours, max_shift_hours+1)
+    window = window.copy()
+    window["datetime"] = window["datetime"] + pd.Timedelta(hours=shift)
+    return window.sort_values("datetime").reset_index(drop=True)
+
+def add_jitter(window, sigma=0.00005):
+    window = window.copy()
+    window["경도"] = window["경도"] + np.random.normal(0, sigma, size=len(window))
+    window["위도"] = window["위도"] + np.random.normal(0, sigma, size=len(window))
+    return window
+
+def scaled_slice(window, ratio=0.7):
+    window = window.copy()
+
+    cut = int(len(window) * ratio)
+    part = window.iloc[:cut].copy()
+
+    # 길이 유지 (padding)
+    if cut < len(window):
+        padding = part.iloc[-1:].repeat(len(window) - cut)
+        part = pd.concat([part, padding])
+
+    part = part.reset_index(drop=True)
+    return part
+
+def scaled_slice(window, ratio=0.7):
+    window = window.copy()
+
+    cut = int(len(window) * ratio)
+    part = window.iloc[:cut].copy()
+
+    # 길이 유지 (padding)
+    if cut < len(window):
+        pad_len = len(window) - cut
+        # DataFrame row 복제
+        padding = pd.concat([part.iloc[-1:]] * pad_len, ignore_index=True)
+        part = pd.concat([part, padding], ignore_index=True)
+
+    part = part.reset_index(drop=True)
+    return part
+
+# df_all = df_all.set_index("datetime")
+
+daily_groups = list(df_all.groupby(pd.Grouper(freq="1D")))
+
+windows = []
+for date, group in daily_groups:
+    if len(group) > 0:
+        windows.append(group.reset_index())
+
+
+augmented_windows = []
+
+for w in windows:
+    # 원본 (그대로 보존)
+    w0 = w.copy()
+    w0["aug_type"] = "original"
+    augmented_windows.append(w0)
+
+    # Random time-shift
+    w1 = random_time_shift(w)
+    w1["aug_type"] = "time_shift"
+    augmented_windows.append(w1)
+
+    # Jitter (경도/위도에 아주 미세한 노이즈 추가)
+    w2 = add_jitter(w)
+    w2["aug_type"] = "jitter"
+    augmented_windows.append(w2)
+
+    # Scaled slice (분포 유지 기반 slicing)
+    w3 = scaled_slice(w)
+    w3["aug_type"] = "scaled_slice"
+    augmented_windows.append(w3)
+
+augmented_df = pd.concat(augmented_windows, ignore_index=True)
+
+augmented_df.to_csv(
+    "augmented_illegal_parking_distribution_safe.csv",
+    index=False,
+    encoding="utf-8-sig"
+)
+
+print(">>> 증강 데이터 CSV 저장 완료!")
+
+from google.colab import files
+files.download("augmented_illegal_parking_distribution_safe.csv")
