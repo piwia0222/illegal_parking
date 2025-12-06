@@ -19,7 +19,7 @@ Name: count, dtype: int64  <br /><br />
 KS-test 통계량: 0.0  
 KS-test p-value: 1.0  
 - 결론: 분포가 완벽하게 동일하다.  <br /><br />
-- 
+
 ✅ 2. Shapiro-Wilk 정규성 검정  
 원본 Shapiro p: 3.3e-07  
 증강 Shapiro p: 9.7e-18  
