@@ -1,0 +1,90 @@
+### 1.
+!pip install geopandas folium branca shapely
+
+
+### 2.
+import pandas as pd
+import geopandas as gpd
+
+# 업로드된 파일 경로
+csv_path = "/content/해운대구.csv"
+shp_path = "/content/haeundae_emd.shp"
+
+# CSV (예측 결과)
+df = pd.read_csv(csv_path)
+
+# Shapefile (해운대 구역 경계)
+gdf = gpd.read_file(shp_path)
+
+
+### 3.
+center = gdf.geometry.centroid.iloc[0]
+center_lat, center_lon = center.y, center.x
+
+import folium
+from folium import Choropleth
+from branca.colormap import linear
+
+m = folium.Map(location=[center_lat, center_lon], zoom_start=13, tiles="cartodbpositron")
+
+
+### 4.
+gdf.geometry.iloc[0].bounds
+
+
+### 5.
+import geopandas as gpd
+
+# 1) shp 읽기
+gdf = gpd.read_file("/content/haeundae_emd.shp")
+
+# 2) CRS 없으므로 한국 국가 TM 좌표계로 설정
+gdf = gdf.set_crs(epsg=5179)
+
+# 3) Folium 사용 위해 WGS84로 변환
+gdf = gdf.to_crs(epsg=4326)
+
+# 4) 중심점 계산
+center = gdf.geometry.centroid.iloc[0]
+center_lat, center_lon = center.y, center.x
+
+center_lat, center_lon
+
+
+### 6.
+import folium
+
+m = folium.Map(location=[center_lat, center_lon], zoom_start=13)
+
+folium.GeoJson(
+    gdf,
+    name="Haeundae Boundary",
+    style_function=lambda x: {
+        "fillOpacity": 0.1,
+        "color": "black",
+        "weight": 1,
+    },
+).add_to(m)
+
+m
+
+
+### 7.
+import geopandas as gpd
+
+# 기존 SHP 읽기 (좌표계 5179)
+gdf = gpd.read_file("/content/haeundae_emd.shp")
+gdf = gdf.set_crs(epsg=5179)
+
+# folium용 위경도 좌표계로 변환
+gdf = gdf.to_crs(epsg=4326)
+
+# GeoJSON으로 저장
+output_path = "/content/haeundae_boundary.geojson"
+gdf.to_file(output_path, driver="GeoJSON")
+
+output_path
+
+
+
+
